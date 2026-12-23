@@ -34,6 +34,10 @@ GLYPHS = {
     "rquote_d": "”",         # "
     "lquote_s": "‘",         # '
     "rquote_s": "’",         # '
+    "corner_l": "「",         # 「  낫표 — 한국어 업무 글에선 키보드로 바로 못 치는 장식 따옴표
+    "corner_r": "」",         # 」
+    "wcorner_l": "『",        # 『
+    "wcorner_r": "』",        # 』
     "nbsp": " ",             # 비단절 공백
     "checkmark": "✓",        # ✓
     "heavy_check": "✅",      # ✅
@@ -163,6 +167,16 @@ def count_emoji(text: str) -> int:
     )
 
 
+def count_circled_num(text: str) -> int:
+    # ① ⑴ ⒈ ❶ ➀ ㉑ ㊱ — 원문자 번호. 범주가 "No" 라 count_emoji 에 안 잡힌다.
+    return sum(
+        1
+        for ch in text
+        if unicodedata.category(ch) == "No"
+        and (0x2460 <= ord(ch) <= 0x24FF or 0x2776 <= ord(ch) <= 0x2793 or 0x3251 <= ord(ch) <= 0x32BF)
+    )
+
+
 def scan(raw: str) -> dict:
     body = strip_code_and_quotes(raw)
     sents = sentences(body)
@@ -172,6 +186,7 @@ def scan(raw: str) -> dict:
 
     glyphs = {name: body.count(ch) for name, ch in GLYPHS.items()}
     glyphs["emoji"] = count_emoji(body)
+    glyphs["circled_num"] = count_circled_num(body)
 
     # 콜론 종결 — 사용자가 지목한 "끝에 : 붙이는 것".
     # 열거를 예고하는 콜론과 시각·비율 콜론(10:30, 3:1)을 구분한다.
